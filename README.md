@@ -34,7 +34,14 @@ devopsllm ask "docker container keeps restarting, how do I debug it"
 devopsllm eval-answers                              # benchmark local models offline
 ```
 
-**Not built yet:** the HTTP API, a warm `serve` mode, and Open WebUI integration (Phases 4–6).
+Browser chat with Open WebUI ([docs/open-webui.md](docs/open-webui.md)):
+
+```bash
+devopsllm serve                                   # local API on 127.0.0.1:8484, model kept loaded
+cd deploy/openwebui && docker compose up -d       # then open http://127.0.0.1:3000
+```
+
+**Not built yet:** a Docker image for DevOps LLM itself, risk labels for commands that appear only in answer prose, and command execution (deliberately out of scope).
 
 ## Documentation
 

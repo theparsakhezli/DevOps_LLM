@@ -106,7 +106,7 @@ def kb(tmp_path: Path) -> tuple[sqlite3.Connection, FakeEmbedder, Path]:
             )
     build_vector_index(s, tmp_path, emb.model_key, emb.dim)
     s.close()
-    return sqlite3.connect(tmp_path / "k.db"), emb, tmp_path
+    return sqlite3.connect(tmp_path / "k.db", check_same_thread=False), emb, tmp_path
 
 
 def _retriever(kb, reranker=None, **cfg) -> Retriever:  # type: ignore[no-untyped-def]

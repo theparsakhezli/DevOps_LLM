@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -110,6 +111,7 @@ class Retriever:
     ) -> None:
         self.conn = conn
         self.conn.row_factory = sqlite3.Row
+        self._lock = threading.Lock()
         self.index = index
         self.embedder = embedder
         self.reranker = reranker
@@ -168,6 +170,12 @@ class Retriever:
     def search(
         self, query: str, k: int = 10, filters: Filters | None = None, rerank: bool = True
     ) -> SearchResult:
+        # The API serves requests on several threads; the SQLite connection and the ONNX
+        # sessions are shared, so searches (milliseconds each) are serialised.
+        with self._lock:
+            return self._search(query, k, filters, rerank)
+
+    def _search(self, query: str, k: int, filters: Filters | None, rerank: bool) -> SearchResult:
         cfg = self.cfg
         flt = filters or Filters()
         t: dict[str, float] = {}

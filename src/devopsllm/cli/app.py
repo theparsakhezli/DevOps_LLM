@@ -567,6 +567,87 @@ def ask(
         raise typer.Exit(3)
 
 
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Bind address (keep 127.0.0.1)")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port")] = 8484,
+    model: Annotated[str | None, typer.Option("--model", "-m")] = None,
+    threads: Annotated[int | None, typer.Option()] = None,
+) -> None:
+    """Run the local API (OpenAI-compatible, for Open WebUI) with the model kept loaded.
+
+    Set DEVOPSLLM_API_TOKEN to require `Authorization: Bearer <token>` (mandatory when
+    binding to anything other than loopback)."""
+    import os
+
+    from devopsllm.answer.service import AnswerService
+    from devopsllm.api.server import ApiState, create_server
+    from devopsllm.core.netguard import is_loopback_host, local_only
+    from devopsllm.llm.catalog import DEFAULT_LLM, LLM_MODELS
+    from devopsllm.llm.models import ModelUnavailable, ensure_model
+    from devopsllm.llm.provider import OpenAICompatibleProvider
+    from devopsllm.llm.server import LlamaServer, ServerError, find_llama_server
+    from devopsllm.retrieval.factory import KnowledgeBaseMissing, build_retriever
+    from devopsllm.store.db import KnowledgeStore
+
+    settings = _settings()
+    token = os.environ.get("DEVOPSLLM_API_TOKEN") or None
+    if not is_loopback_host(host) and not token:
+        console.print(
+            f"[red]Refusing to listen on {host} without DEVOPSLLM_API_TOKEN.[/red] "
+            "Binding beyond 127.0.0.1 exposes the API to your network."
+        )
+        raise typer.Exit(EXIT_USAGE)
+    model_id = model or DEFAULT_LLM
+    if model_id not in LLM_MODELS:
+        console.print(f"[red]unknown model {model_id!r}[/red]; see `devopsllm models`")
+        raise typer.Exit(EXIT_USAGE)
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    spec = LLM_MODELS[model_id]
+    binary = find_llama_server(settings.home)
+    if binary is None:
+        console.print("[red]llama-server not found[/red] (see docs/models.md)")
+        raise typer.Exit(4)
+    with local_only():  # the whole server process can only talk to this machine
+        try:
+            retriever = build_retriever(settings, threads=threads)
+            path = ensure_model(spec, settings.models_dir, download=False)
+        except (KnowledgeBaseMissing, ModelUnavailable) as e:
+            console.print(f"[red]{e}[/red]")
+            raise typer.Exit(4) from e
+        store = KnowledgeStore(settings.db_path)
+        stats = store.stats()
+        store.close()
+        console.print(f"loading {model_id} …")
+        llama = LlamaServer(
+            binary, path, spec, threads=threads, log_path=settings.home / "llama-server.log"
+        )
+        try:
+            llama.start()
+        except ServerError as e:
+            console.print(f"[red]{e}[/red]")
+            raise typer.Exit(4) from e
+        try:
+            service = AnswerService(retriever, OpenAICompatibleProvider(llama.base_url), model_id)
+            state = ApiState(service, retriever, model_id, token, stats)
+            httpd = create_server(state, host, port)
+            console.print(
+                f"DevOps LLM API on [bold]http://{host}:{port}[/bold] "
+                f"(OpenAI-compatible base URL: http://{host}:{port}/v1)"
+                + (" · token required" if token else "")
+                + "\nPress Ctrl+C to stop.",
+                highlight=False,
+            )
+            try:
+                httpd.serve_forever()
+            except KeyboardInterrupt:
+                console.print("stopping …")
+            finally:
+                httpd.server_close()
+        finally:
+            llama.stop()
+
+
 @app.command("eval-answers")
 def eval_answers(
     model: Annotated[list[str] | None, typer.Option("--model", "-m")] = None,

@@ -28,6 +28,28 @@ _INVISIBLE_RANGES = (
 _INVISIBLE = re.compile("[" + "".join(f"{chr(a)}-{chr(b)}" for a, b in _INVISIBLE_RANGES) + "]")
 
 
+_MD_IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]*)[^)]*\)")
+_MD_LINK = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\s]+)[^)]*\)")
+_HTML_TAG = re.compile(
+    r"<\s*/?\s*(img|iframe|script|style|object|embed|link|meta|svg|video|audio|"
+    r"form|input|a)\b[^>]*>",
+    re.I,
+)
+
+
+def for_markdown(text: str, allowed_urls: set[str]) -> str:
+    """Make model text safe to render in a web chat UI (threat T14).
+
+    * images are removed (a remote image URL can exfiltrate data when the browser loads it);
+    * links are kept only when they point at a cited source; otherwise only their text stays;
+    * active/embedding HTML tags are removed; control characters are stripped.
+    """
+    text = for_terminal(text)
+    text = _MD_IMAGE.sub(lambda m: f"[image removed: {m.group(1)}]" if m.group(1) else "", text)
+    text = _MD_LINK.sub(lambda m: m.group(0) if m.group(2) in allowed_urls else m.group(1), text)
+    return _HTML_TAG.sub("", text)
+
+
 def for_terminal(text: str) -> str:
     """Strip escape sequences, control characters (keeping \\n and \\t) and bidi/zero-width
     characters."""

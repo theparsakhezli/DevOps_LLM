@@ -23,7 +23,11 @@ def build_retriever(
 ) -> Retriever:
     if not settings.db_path.exists():
         raise KnowledgeBaseMissing("no knowledge base yet — run `devopsllm ingest`")
-    conn = sqlite3.connect(f"file:{settings.db_path.as_posix()}?mode=ro", uri=True)
+    # check_same_thread=False: the API shares this read-only connection across request
+    # threads; Retriever serialises access with a lock.
+    conn = sqlite3.connect(
+        f"file:{settings.db_path.as_posix()}?mode=ro", uri=True, check_same_thread=False
+    )
     row = conn.execute("SELECT value FROM meta WHERE key='embedding_model'").fetchone()
     index = load_vector_index(settings.vectors_dir)
     embedder = None

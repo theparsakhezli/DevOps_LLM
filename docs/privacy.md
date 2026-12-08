@@ -39,6 +39,10 @@ devopsllm ask "…" --json | grep data_left_machine   # → false
 
 You can also run `devopsllm ask` with your network disconnected. It works the same.
 
+## Open WebUI
+
+The optional browser UI runs in Docker on `127.0.0.1:3000` with telemetry, update checks, plugins, web search and its own model connections switched off ([open-webui.md](open-webui.md)). It talks only to the local DevOps LLM API. Unlike the CLI, it **stores chat history** in a Docker volume on this machine.
+
 ## Limits, stated plainly
 
 - The network guard protects the DevOps LLM Python process. `llama-server` is a separate program: it is given only a local model file, listens only on loopback, and has no telemetry, but our guard does not wrap it.

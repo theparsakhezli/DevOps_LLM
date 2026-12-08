@@ -26,3 +26,15 @@ Open WebUI is the requested web interface, but it must stay optional and loosely
 
 - Any OpenAI-compatible client works, not just Open WebUI (LibreChat, Continue, curl).
 - Chat history lives in Open WebUI's database, not ours. This is documented in the privacy notes.
+
+## Implementation notes (2026-12-08)
+
+- **The façade is built** (`src/devopsllm/api/server.py`, started with `devopsllm serve`) on the standard library alone, with no web framework, to keep the dependency and supply-chain surface minimal. It provides `/v1/models` (one model, `devopsllm`) and `/v1/chat/completions` (streaming with SSE keepalives while the CPU generates, plus `url_citation` annotations), along with `/api/v1/ask|search|health`.
+- **Topology on Windows/macOS:** the API runs natively on `127.0.0.1:8484`, and Open WebUI runs in Docker and reaches it through `host.docker.internal`. We verified that Docker Desktop forwards that name to host loopback, so nothing is exposed on the LAN.
+- **Open WebUI is pinned to `v0.13.5-slim` by digest**, not to v0.14.0 (released a day earlier, too new). Every environment variable in `deploy/openwebui/docker-compose.yml` was verified against the source inside the image. `ENABLE_DIRECT_CONNECTIONS` exists in this version. CORS is restricted (the default is `*`).
+- **Open WebUI's background "### Task:" prompts** are disabled by environment variables and also short-circuited by the API, so they never reach the model.
+- **Verified end to end:** Open WebUI lists exactly one model; a question returned the rendered answer, risk and provenance badges, sources, and 2 source annotations in 113 s on a memory-starved machine. Open WebUI used ~330 MB of RAM.
+- **Known gaps:**
+  - commands that appear only in the answer prose are not risk-labelled;
+  - confidence calibration is weak (the model often reports insufficient evidence on good answers);
+  - no Docker image for DevOps LLM itself yet, so the API runs natively.
