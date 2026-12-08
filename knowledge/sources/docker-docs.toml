@@ -1,0 +1,37 @@
+# Docker documentation (docs.docker.com). Hugo Markdown.
+id       = "docker-docs"
+name     = "Docker Docs"
+homepage = "https://docs.docker.com/"
+software = "docker"
+category = "containers"
+version  = "latest"
+parser   = "markdown"
+flavor   = "hugo"
+priority = 60
+include  = [
+  "content/manuals/engine/**/*.md",
+  "content/manuals/compose/**/*.md",
+  "content/manuals/build/**/*.md",
+  "content/get-started/**/*.md",
+]
+exclude  = ["**/release-notes*.md"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/docker/docs.git"
+branch = "main"
+sparse = ["content/manuals/engine", "content/manuals/compose", "content/manuals/build",
+          "content/get-started", "content/includes"]
+
+[url]
+base_dir = "content/manuals"
+template = "https://docs.docker.com/{path}/"
+
+[options]
+resolve_dirs = ["content/includes"]
+
+[license]
+spdx            = "Apache-2.0"
+attribution     = "Docker documentation © Docker Inc. and contributors, https://github.com/docker/docs — Apache-2.0"
+redistributable = true
+review_status   = "approved"

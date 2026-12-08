@@ -1,0 +1,33 @@
+# Kubernetes documentation (kubernetes.io), English. Hugo Markdown.
+id       = "kubernetes-docs"
+name     = "Kubernetes Docs"
+homepage = "https://kubernetes.io/docs/"
+software = "kubernetes"
+category = "orchestration"
+version  = "latest"            # replaced by params.version from hugo.toml at ingest time
+parser   = "markdown"
+flavor   = "hugo"
+priority = 60
+include  = ["content/en/docs/**/*.md"]
+exclude  = ["content/en/docs/reference/glossary/**",
+            "content/en/docs/contribute/**"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/kubernetes/website.git"
+branch = "main"
+sparse = ["content/en/docs", "content/en/examples", "content/en/includes"]
+
+[url]
+base_dir = "content/en"
+template = "https://kubernetes.io/{path}/"
+
+[options]
+hugo_config  = "hugo.toml"
+resolve_dirs = ["content/en/examples", "content/en/includes"]
+
+[license]
+spdx            = "CC-BY-4.0"
+attribution     = "Kubernetes documentation © The Kubernetes Authors, https://github.com/kubernetes/website — CC BY 4.0"
+redistributable = true
+review_status   = "approved"

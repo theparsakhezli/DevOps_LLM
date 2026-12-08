@@ -1,0 +1,27 @@
+# OWASP Cheat Sheet Series. Share-alike licence: kept in its own pack family (ADR-009).
+id       = "owasp-cheatsheets"
+name     = "OWASP Cheat Sheet Series"
+homepage = "https://cheatsheetseries.owasp.org/"
+software = "security"
+category = "security"
+version  = "latest"
+parser   = "markdown"
+flavor   = "plain"
+priority = 55
+include  = ["cheatsheets/*.md"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/OWASP/CheatSheetSeries.git"
+branch = "master"
+sparse = ["cheatsheets"]
+
+[url]
+template = "https://cheatsheetseries.owasp.org/cheatsheets/{name}.html"
+
+[license]
+spdx            = "CC-BY-SA-4.0"
+attribution     = "OWASP Cheat Sheet Series © OWASP Foundation and contributors, https://github.com/OWASP/CheatSheetSeries — CC BY-SA 4.0"
+redistributable = true
+share_alike     = true
+review_status   = "approved"

@@ -1,0 +1,48 @@
+.\" Test fixture written for DevOps LLM (Apache-2.0). Fictional tool, mdoc(7) syntax.
+.Dd November 30, 2026
+.Dt TUNNELCTL 1
+.Os
+.Sh NAME
+.Nm tunnelctl
+.Nd manage forwarding tunnels
+.Sh SYNOPSIS
+.Nm tunnelctl
+.Op Fl qv
+.Op Fl L Ar spec
+.Ar destination
+.Sh DESCRIPTION
+.Nm
+connects to
+.Ar destination ,
+given as
+.Sm off
+.Oo Ar user @ Oc Ar host
+.Sm on
+or a URI.
+.Pp
+The options are as follows:
+.Bl -tag -width Ds
+.It Fl L Xo
+.Sm off
+.Oo Ar bind_address : Oc
+.Ar port : host : hostport
+.Sm on
+.Xc
+.It Fl L Xo
+.Sm off
+.Ar local_socket : host : hostport
+.Sm on
+.Xc
+Forward a local port to a remote host.
+See
+.Xr ssh 1 .
+.It Fl q
+Quiet mode.
+.It Fl v
+Verbose mode.
+.El
+.Sh EXAMPLES
+Forward local port 5432:
+.Bd -literal -offset indent
+$ tunnelctl -L 5432:db.internal:5432 bastion
+.Ed

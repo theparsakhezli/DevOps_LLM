@@ -1,0 +1,28 @@
+# Helm documentation (helm.sh). Docusaurus Markdown/MDX.
+id       = "helm-docs"
+name     = "Helm Docs"
+homepage = "https://helm.sh/docs/"
+software = "helm"
+category = "orchestration"
+version  = "latest"
+parser   = "markdown"
+flavor   = "docusaurus"
+priority = 55
+include  = ["docs/**/*.md", "docs/**/*.mdx"]
+exclude  = ["docs/**/_*", "docs/_*", "docs/changelog.md"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/helm/helm-www.git"
+branch = "main"
+sparse = ["docs"]
+
+[url]
+base_dir = "docs"
+template = "https://helm.sh/docs/{path}/"
+
+[license]
+spdx            = "MIT"
+attribution     = "Helm documentation © The Helm Authors (© 2017 Microsoft Corporation), https://github.com/helm/helm-www — MIT"
+redistributable = true
+review_status   = "approved"

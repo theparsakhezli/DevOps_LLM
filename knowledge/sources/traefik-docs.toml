@@ -1,0 +1,28 @@
+# Traefik Proxy documentation. MkDocs Markdown.
+id       = "traefik-docs"
+name     = "Traefik Docs"
+homepage = "https://doc.traefik.io/traefik/"
+software = "traefik"
+category = "networking"
+version  = "latest"
+parser   = "markdown"
+flavor   = "mkdocs"
+priority = 55
+include  = ["docs/content/**/*.md"]
+exclude  = ["docs/content/contributing/**"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/traefik/traefik.git"
+branch = "master"
+sparse = ["docs/content"]
+
+[url]
+base_dir = "docs/content"
+template = "https://doc.traefik.io/traefik/{path}/"
+
+[license]
+spdx            = "MIT"
+attribution     = "Traefik documentation © Traefik Labs, https://github.com/traefik/traefik — MIT"
+redistributable = true
+review_status   = "approved"

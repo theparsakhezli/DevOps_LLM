@@ -1,0 +1,26 @@
+# tldr-pages: community, example-first command reference.
+id       = "tldr-pages"
+name     = "tldr-pages"
+homepage = "https://tldr.sh/"
+software = "cli"
+category = "commands"
+version  = "latest"
+parser   = "markdown"
+flavor   = "tldr"
+priority = 40
+include  = ["pages/common/*.md", "pages/linux/*.md", "pages/osx/*.md"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/tldr-pages/tldr.git"
+branch = "main"
+sparse = ["pages/common", "pages/linux", "pages/osx"]
+
+[url]
+template = "https://github.com/tldr-pages/tldr/blob/main/{rel}"
+
+[license]
+spdx            = "CC-BY-4.0"
+attribution     = "tldr-pages team and contributors, https://github.com/tldr-pages/tldr — CC BY 4.0"
+redistributable = true
+review_status   = "approved"

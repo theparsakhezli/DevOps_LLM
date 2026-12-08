@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local data: knowledge bases, source checkouts and model files are never committed
+.devopsllm-home/
+*.db
+*.db-wal
+*.db-shm
+*.npy
+*.gguf
+*.onnx
+*.onnx_data
+
+# Secrets / local config
+.env
+*.local.toml
+.claude/settings.local.json

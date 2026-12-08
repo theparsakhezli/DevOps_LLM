@@ -1,0 +1,27 @@
+# Prometheus server documentation (configuration, PromQL, storage…) from prometheus/prometheus.
+id       = "prometheus-docs"
+name     = "Prometheus Docs"
+homepage = "https://prometheus.io/docs/"
+software = "prometheus"
+category = "observability"
+version  = "latest"
+parser   = "markdown"
+flavor   = "plain"
+priority = 60
+include  = ["docs/**/*.md"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/prometheus/prometheus.git"
+branch = "main"
+sparse = ["docs"]
+
+[url]
+base_dir = "docs"
+template = "https://prometheus.io/docs/prometheus/latest/{path}/"
+
+[license]
+spdx            = "Apache-2.0"
+attribution     = "Prometheus documentation © The Prometheus Authors, https://github.com/prometheus/prometheus — Apache-2.0"
+redistributable = true
+review_status   = "approved"

@@ -1,0 +1,30 @@
+# systemd manual pages (DocBook XML sources).
+id       = "systemd-man"
+name     = "systemd manual"
+homepage = "https://systemd.io/"
+software = "systemd"
+category = "linux"
+version  = "latest"
+parser   = "docbook"
+priority = 65
+include  = ["man/*.xml"]
+exclude  = ["man/custom-*.xml", "man/standard-*.xml", "man/common-*.xml", "man/version-info.xml",
+            "man/libsystemd-pkgconfig.xml", "man/user-system-options.xml",
+            "man/threads-aware.xml", "man/vpick.xml", "man/system-only.xml",
+            "man/system-or-user-ns*.xml", "man/supported-*.xml", "man/sd_bus_*.xml",
+            "man/sd-*.xml", "man/sd_*.xml"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/systemd/systemd.git"
+branch = "main"
+sparse = ["man"]
+
+[url]
+template = "https://www.freedesktop.org/software/systemd/man/latest/{name}.html"
+
+[license]
+spdx            = "LGPL-2.1-or-later"
+attribution     = "systemd documentation © the systemd authors, https://github.com/systemd/systemd — LGPL-2.1-or-later"
+redistributable = true
+review_status   = "needs-legal"   # LGPL docs in prebuilt packs: see docs/research/licensing.md

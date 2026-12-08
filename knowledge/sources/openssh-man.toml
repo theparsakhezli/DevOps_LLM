@@ -1,0 +1,25 @@
+# OpenSSH manual pages (mdoc) from the portable source tree.
+id       = "openssh-man"
+name     = "OpenSSH manual"
+homepage = "https://www.openssh.com/manual.html"
+software = "openssh"
+category = "security"
+version  = "latest"
+parser   = "man"
+priority = 70
+include  = ["*.1", "*.5", "*.8"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/openssh/openssh-portable.git"
+branch = "master"
+sparse = []
+
+[url]
+template = "https://man.openbsd.org/{file}"
+
+[license]
+spdx            = "LicenseRef-OpenSSH"
+attribution     = "OpenSSH manual pages © the OpenSSH authors (BSD-style licence, see LICENCE), https://github.com/openssh/openssh-portable"
+redistributable = true
+review_status   = "approved"

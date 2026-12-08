@@ -1,0 +1,83 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "devopsllm"
+version = "0.1.0.dev0"
+description = "Local-first DevOps knowledge assistant: cited, risk-labelled command answers from a small local model."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "DevOps LLM contributors" }]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Environment :: Console",
+  "Intended Audience :: System Administrators",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Systems Administration",
+]
+# Base install: no PyTorch. ONNX Runtime + tokenizers for local embeddings.
+dependencies = [
+  "numpy>=1.26",
+  "onnxruntime>=1.18",
+  "tokenizers>=0.19",
+  "huggingface_hub>=0.24",
+  "markdown-it-py>=3.0",
+  "typer>=0.12",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "ruff>=0.6",
+  "mypy>=1.11",
+]
+
+[project.scripts]
+devopsllm = "devopsllm.cli.app:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devopsllm"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+  "network: test needs internet access (deselect with -m 'not network')",
+  "slow: test downloads models or processes large inputs",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PTH"]
+ignore = [
+  "S101",   # assert is fine in tests
+  "S603",   # subprocess without shell — we call git with fixed argv lists
+  "S607",   # partial executable path ("git") is intentional
+  "RUF001", "RUF002", "RUF003",  # docs legitimately contain typographic characters
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PTH", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["devopsllm"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*", "huggingface_hub", "huggingface_hub.*", "markdown_it", "markdown_it.*"]
+ignore_missing_imports = true
+
+[tool.bandit]
+# B404/B603/B607: git is invoked via subprocess with fixed argv lists (no shell); see fetchers.py
+skips = ["B404", "B603", "B607"]

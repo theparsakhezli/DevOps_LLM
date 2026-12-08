@@ -1,0 +1,35 @@
+.\" Test fixture written for DevOps LLM (Apache-2.0). Fictional tool.
+.TH PORTWHO 8 "2026-11-30" "portwho 1.0" "System Administration"
+.SH NAME
+portwho \- show which process owns a network port
+.SH SYNOPSIS
+.B portwho
+[\fB\-t\fR|\fB\-u\fR]
+[\fB\-n\fR]
+.I port
+.SH DESCRIPTION
+.B portwho
+prints the process that has
+.I port
+open.
+Some information requires root privileges.
+.SH OPTIONS
+.TP
+.BR \-t ", " \-\-tcp
+Only consider TCP sockets.
+.TP
+.BR \-u ", " \-\-udp
+Only consider UDP sockets.
+.TP
+.B \-n
+Do not resolve service names.
+.SH EXAMPLES
+Find the owner of port 8080:
+.PP
+.EX
+$ sudo portwho \-t 8080
+nginx  1234  root
+.EE
+.SH SEE ALSO
+.BR ss (8),
+.BR lsof (8)

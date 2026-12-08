@@ -1,0 +1,29 @@
+# nginx documentation (nginx.org XML sources): modules, directives, how-tos, FAQ.
+id       = "nginx-docs"
+name     = "nginx documentation"
+homepage = "https://nginx.org/en/docs/"
+software = "nginx"
+category = "networking"
+version  = "latest"
+parser   = "nginx-xml"
+priority = 65
+include  = ["xml/en/docs/**/*.xml"]
+exclude  = ["xml/en/docs/**/*_head.xml"]   # include fragments, not pages
+
+[fetch]
+type   = "git"
+url    = "https://github.com/nginx/nginx.org.git"
+branch = "main"
+sparse = ["xml/en/docs"]
+
+[url]
+template = "https://nginx.org{link}"   # from the page's own link attribute
+
+[license]
+# The repository LICENSE (BSD-2-Clause) is the nginx software licence; whether it also
+# covers the site's documentation text is unconfirmed (docs/research/licensing.md).
+# Approved for local ingestion; NOT redistributable in packs until legal review.
+spdx            = "LicenseRef-nginx-org-docs"
+attribution     = "nginx documentation © Igor Sysoev, © Nginx, Inc., https://github.com/nginx/nginx.org"
+redistributable = false
+review_status   = "needs-legal"

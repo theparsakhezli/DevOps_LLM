@@ -1,0 +1,33 @@
+# PostgreSQL documentation (DocBook, XML-compatible SGML) from the current stable branch.
+id       = "postgresql-docs"
+name     = "PostgreSQL Docs"
+homepage = "https://www.postgresql.org/docs/"
+software = "postgresql"
+category = "databases"
+version  = "19"
+parser   = "docbook"
+priority = 60
+include  = ["doc/src/sgml/*.sgml", "doc/src/sgml/ref/*.sgml"]
+exclude  = ["doc/src/sgml/postgres.sgml", "doc/src/sgml/filelist.sgml",
+            "doc/src/sgml/ref/allfiles.sgml", "doc/src/sgml/release*.sgml",
+            "doc/src/sgml/legal.sgml"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/postgres/postgres.git"
+branch = "REL_19_STABLE"
+sparse = ["doc/src/sgml"]
+
+[url]
+# PostgreSQL publishes one HTML page per top-level element id
+template = "https://www.postgresql.org/docs/19/{id}.html"
+
+[options.params]
+# entity references used in the docs, resolved textually (no DTD processing)
+majorversion = "19"
+
+[license]
+spdx            = "PostgreSQL"
+attribution     = "PostgreSQL documentation © 1996-2026 The PostgreSQL Global Development Group, © 1994 The Regents of the University of California — PostgreSQL Licence"
+redistributable = true
+review_status   = "approved"

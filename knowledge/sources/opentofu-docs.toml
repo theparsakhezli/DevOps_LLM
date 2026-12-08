@@ -1,0 +1,29 @@
+# OpenTofu documentation (opentofu.org/docs). Docusaurus MDX with raw-loader code examples.
+# Used instead of Terraform's docs, which are BUSL-1.1 (ADR-009).
+id       = "opentofu-docs"
+name     = "OpenTofu Docs"
+homepage = "https://opentofu.org/docs/"
+software = "opentofu"
+category = "iac"
+version  = "latest"
+parser   = "markdown"
+flavor   = "docusaurus"
+priority = 60
+include  = ["website/docs/**/*.md", "website/docs/**/*.mdx"]
+exclude  = ["website/docs/internals/**"]
+
+[fetch]
+type   = "git"
+url    = "https://github.com/opentofu/opentofu.git"
+branch = "main"
+sparse = ["website/docs"]
+
+[url]
+base_dir = "website/docs"
+template = "https://opentofu.org/docs/{path}/"
+
+[license]
+spdx            = "MPL-2.0"
+attribution     = "OpenTofu documentation © The OpenTofu Authors (portions © HashiCorp, Inc.), https://github.com/opentofu/opentofu — MPL-2.0"
+redistributable = true
+review_status   = "needs-legal"   # MPL-2.0 docs in prebuilt packs: see docs/research/licensing.md

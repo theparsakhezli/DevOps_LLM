@@ -1,0 +1,25 @@
+# Manual pages already installed on THIS machine. Local-only: indexed for the user's own
+# use and never redistributed (ADR-009). Licences vary per page; see each package.
+id         = "local-man"
+name       = "Local manual pages"
+homepage   = ""
+software   = "linux"
+category   = "commands"
+version    = "local"
+parser     = "man"
+priority   = 65
+local_only = true
+include    = ["man1/*", "man5/*", "man8/*"]
+
+[fetch]
+type  = "local"
+paths = ["/usr/share/man", "/usr/local/share/man"]
+
+[url]
+template = "man:{name}"
+
+[license]
+spdx            = "LicenseRef-Local-Man-Pages"
+attribution     = "Manual pages installed on this system; see each package's copyright file"
+redistributable = false
+review_status   = "approved"
