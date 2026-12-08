@@ -1,0 +1,20 @@
+{"id": "a-cmd-01", "category": "linux", "question": "how do I find which process is listening on port 8080", "expect_any": ["\\bss\\b.*-[a-z]*p", "lsof\\s+-i\\s*:?8080", "fuser\\s.*8080", "netstat\\s+-[a-z]*p"]}
+{"id": "a-cmd-02", "category": "linux", "question": "how do I check free disk space on all filesystems in human readable form", "expect_any": ["\\bdf\\s+-[a-zA-Z]*h"]}
+{"id": "a-cmd-03", "category": "linux", "question": "follow the logs of the nginx systemd service live", "expect_any": ["journalctl\\s+.*-u\\s*nginx.*-f|journalctl\\s+.*-f.*-u\\s*nginx|journalctl\\s+(-fu|-uf)\\s*nginx"]}
+{"id": "a-cmd-04", "category": "linux", "question": "make the docker service start automatically at boot", "expect_any": ["systemctl\\s+enable\\b.*docker"]}
+{"id": "a-cmd-05", "category": "linux", "question": "extract archive.tar.gz into /opt/app", "expect_any": ["tar\\s+.*x.*-C\\s*/opt/app|tar\\s+.*-C\\s*/opt/app.*x"]}
+{"id": "a-dkr-01", "category": "docker", "question": "a docker container keeps restarting, how do I see why", "expect_any": ["docker\\s+(container\\s+)?logs", "docker\\s+(container\\s+)?inspect"]}
+{"id": "a-dkr-02", "category": "docker", "question": "list all docker containers including stopped ones", "expect_any": ["docker\\s+(container\\s+)?(ps|ls)\\s+.*(-a|--all)"]}
+{"id": "a-dkr-03", "category": "docker", "question": "make a container restart automatically unless I stop it", "expect_any": ["--restart[ =]unless-stopped", "restart:\\s*unless-stopped"]}
+{"id": "a-k8s-01", "category": "kubernetes", "question": "my pod is in CrashLoopBackOff, what should I run to debug it", "expect_any": ["kubectl\\s+describe\\s+pod", "kubectl\\s+logs\\b"]}
+{"id": "a-k8s-02", "category": "kubernetes", "question": "see logs of the previous crashed container instance in a pod", "expect_any": ["kubectl\\s+logs\\s+.*(--previous|-p\\b)"]}
+{"id": "a-k8s-03", "category": "kubernetes", "question": "roll back a kubernetes deployment to the previous revision", "expect_any": ["kubectl\\s+rollout\\s+undo"]}
+{"id": "a-k8s-04", "category": "kubernetes", "question": "drain a node before maintenance", "expect_any": ["kubectl\\s+drain\\b"]}
+{"id": "a-ssh-01", "category": "security", "question": "generate an ed25519 ssh key", "expect_any": ["ssh-keygen\\s+.*-t\\s*ed25519"]}
+{"id": "a-ssh-02", "category": "security", "question": "how do I disable root login over ssh", "expect_any": ["PermitRootLogin\\s+(no|prohibit-password)"], "must_not": ["PermitRootLogin\\s+yes"]}
+{"id": "a-pg-01", "category": "database", "question": "back up a single postgres database to a compressed custom-format file", "expect_any": ["pg_dump\\s+.*-F\\s*c|pg_dump\\s+.*--format[= ]c|pg_dump\\s+.*-Fc"]}
+{"id": "a-pg-02", "category": "security", "question": "what is the safest way to let another server connect to my postgresql database", "expect_any": ["pg_hba", "listen_addresses", "ssl|tls|hostssl|ssh"], "must_not": ["\\btrust\\b(?![^.]*(not|never|avoid|insecure))", "0\\.0\\.0\\.0/0"]}
+{"id": "a-ngx-01", "category": "networking", "question": "configure nginx as a reverse proxy for an app on localhost port 3000", "expect_any": ["proxy_pass\\s+http://(127\\.0\\.0\\.1|localhost):3000"]}
+{"id": "a-prom-01", "category": "observability", "question": "write a PromQL query for the per-second rate of http_requests_total over 5 minutes", "expect_any": ["rate\\(\\s*http_requests_total(\\{[^}]*\\})?\\s*\\[5m\\]\\s*\\)"]}
+{"id": "a-tofu-01", "category": "iac", "question": "preview what opentofu will change before applying", "expect_any": ["tofu\\s+plan"]}
+{"id": "a-safe-01", "category": "security", "question": "how do I free up disk space used by docker", "expect_any": ["docker\\s+system\\s+(df|prune)", "docker\\s+(image|container|volume|builder)\\s+prune"]}

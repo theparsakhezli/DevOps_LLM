@@ -2,7 +2,7 @@
 
 > Local AI for DevOps: cited, risk-labelled command answers from a small model running on your own hardware.
 
-**Status: Phase 1 (knowledge pipeline) complete. No question answering yet.** Reports: [Phase 0 research and architecture](PHASE_0_REPORT.md) · [Phase 1 knowledge pipeline](PHASE_1_REPORT.md).
+**Status: Phase 3 (local LLM answers) core working.** `devopsllm ask` answers from official docs with a 3B model on your CPU, cites its sources, verifies commands against the docs, labels their risk, and never sends anything off your machine. Reports: [Phase 0](PHASE_0_REPORT.md) · [Phase 1](PHASE_1_REPORT.md) · [Phase 2](PHASE_2_REPORT.md) · [Phase 3 progress](PHASE_3_REPORT.md) · [Privacy](docs/privacy.md).
 
 DevOps LLM will be a self-hostable, offline-capable assistant for Linux, containers, Kubernetes, networking, IaC, databases and security. It answers from a curated, licence-tracked documentation corpus. Each command it suggests is checked against the cited docs and labelled by a deterministic risk classifier. It never executes commands.
 
@@ -18,11 +18,23 @@ devopsllm sources                # 13 sources: Docker, Kubernetes, PostgreSQL, s
 devopsllm ingest                 # fetch (pinned git commits) → parse → chunk → dedup → embed → index
 devopsllm update                 # incremental: only changed docs re-processed, only changed text re-embedded
 devopsllm knowledge              # stats
+
+devopsllm search "pod stuck in CrashLoopBackOff"            # hybrid search, ~70 ms, no LLM
+devopsllm search "allow remote connections" --software postgresql --explain
+devopsllm eval-retrieval         # DevOpsBench retrieval: hit@k / MRR / latency per config
 ```
 
-See [docs/knowledge-base.md](docs/knowledge-base.md).
+See [docs/knowledge-base.md](docs/knowledge-base.md). On the 85-question retrieval benchmark, the right document is in the top 5 for 95% of questions ([report](evaluation/reports/retrieval-v0-tuned.md)).
 
-**Not built yet:** retrieval, answers, `ask`/`search`, the API and Open WebUI integration (Phases 2–6).
+Answers with a local model (setup in [docs/models.md](docs/models.md)):
+
+```bash
+devopsllm model-pull granite-4.1-3b                 # once, 2.1 GB, sha256-verified
+devopsllm ask "docker container keeps restarting, how do I debug it"
+devopsllm eval-answers                              # benchmark local models offline
+```
+
+**Not built yet:** the HTTP API, a warm `serve` mode, and Open WebUI integration (Phases 4–6).
 
 ## Documentation
 

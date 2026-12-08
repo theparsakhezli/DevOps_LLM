@@ -79,3 +79,33 @@ EMBEDDING_MODELS: dict[str, EmbeddingModelSpec] = {
 }
 
 DEFAULT_EMBEDDING_MODEL = "granite-small-r2"
+
+
+@dataclass(frozen=True)
+class RerankerModelSpec:
+    id: str
+    repo: str
+    revision: str
+    onnx: ModelFile
+    tokenizer: ModelFile
+    max_tokens: int
+    license_spdx: str
+
+
+RERANKER_MODELS: dict[str, RerankerModelSpec] = {
+    "minilm-l6": RerankerModelSpec(
+        id="minilm-l6",
+        repo="cross-encoder/ms-marco-MiniLM-L6-v2",
+        revision="233902d25c440f23af6f7d6e94d2946bac0bee0a",
+        onnx=ModelFile(
+            "onnx/model.onnx", "5d3e70fd0c9ff14b9b5169a51e957b7a9c74897afd0a35ce4bd318150c1d4d4a"
+        ),
+        tokenizer=ModelFile(
+            "tokenizer.json", "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+        ),
+        max_tokens=512,
+        license_spdx="Apache-2.0",
+    ),
+}
+
+DEFAULT_RERANKER_MODEL = "minilm-l6"

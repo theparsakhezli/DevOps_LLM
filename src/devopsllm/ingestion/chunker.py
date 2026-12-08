@@ -78,6 +78,15 @@ def _strip_fence(code: str) -> tuple[str, str]:
     return "", code
 
 
+_ALIGNED_GAP = re.compile(r"(?<=\S) {2,}(?=\S)")
+
+
+def _looks_like_output(line: str) -> bool:
+    """Heuristic for command *output* in blocks without prompts: tabular rows such as
+    `my-pod   0/1   CrashLoopBackOff   200   2d9h` (column alignment = runs of spaces)."""
+    return len(_ALIGNED_GAP.findall(line)) >= 2
+
+
 def extract_commands(block: Block) -> list[str]:
     """Extract command lines from a shell-like code block.
 
@@ -118,6 +127,8 @@ def extract_commands(block: Block) -> list[str]:
             continue
         full = (buf + s).strip()
         buf = ""
+        if not prompt_mode and console_like and _looks_like_output(full):
+            continue  # prompt-less console/text block: skip column-aligned output rows
         if full and _KNOWN_CLI_HINT.match(full) and len(full) < 400:
             cmds.append(full)
     if buf.strip():

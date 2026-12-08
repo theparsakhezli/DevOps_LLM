@@ -358,14 +358,17 @@ class KnowledgeStore:
             [(k, model, dim, v) for k, v in items],
         )
 
-    def iter_index_vectors(self, model: str) -> Iterator[tuple[int, bytes]]:
+    def iter_index_vectors(self, model: str) -> Iterator[tuple[str, bytes]]:
+        """(embed_key, vector) for every distinct text that has a canonical chunk."""
         cur = self.conn.execute(
-            """SELECT c.id, e.vector FROM chunks c JOIN embeddings e ON e.embed_key = c.embed_key
-               WHERE c.dup_of IS NULL AND e.model = ? ORDER BY c.id""",
+            """SELECT e.embed_key, e.vector FROM embeddings e
+               WHERE e.model = ? AND e.embed_key IN
+                     (SELECT embed_key FROM chunks WHERE dup_of IS NULL)
+               ORDER BY e.embed_key""",
             (model,),
         )
         for r in cur:
-            yield int(r["id"]), bytes(r["vector"])
+            yield str(r["embed_key"]), bytes(r["vector"])
 
     def prune_embeddings(self) -> int:
         return self.conn.execute(

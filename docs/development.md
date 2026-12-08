@@ -14,13 +14,17 @@ src/devopsllm/
 │   ├── dedup.py      exact + MinHash/LSH near-duplicate detection
 │   └── pipeline.py   orchestration, lockfile, incremental logic, reports
 ├── store/         db.py (SQLite schema, FTS5 ×2, embedding cache), vectors.py (.npy matrix)
-├── embeddings/    catalog.py (pinned models), onnx.py (ONNX Runtime embedder)
+├── embeddings/    catalog.py (pinned models), onnx.py (embedder), rerank.py (cross-encoder, opt-in)
+├── retrieval/     query.py (rule-based analysis), retriever.py (BM25 ×2 + dense → RRF), factory.py
+├── eval/          retrieval.py (DevOpsBench retrieval runner + Markdown report)
+├── security/      sanitize.py (terminal escape/control/bidi stripping)
 └── cli/           Typer app
 knowledge/sources/ source recipes (no third-party content)
+evaluation/        dataset/ (DevOpsBench items), reports/ (generated)
 tests/             unit/, integration/ (offline: fake embedder + local git repos), fixtures/
 ```
 
-Phase 1 implements ingestion only. Retrieval, generation, the API, the full CLI and evaluation are Phases 2–7 ([PHASE_0_REPORT.md](../PHASE_0_REPORT.md) §20).
+Phases 1–2 implement ingestion and retrieval. Generation, the API, the full CLI and evaluation are Phases 3–7 ([PHASE_0_REPORT.md](../PHASE_0_REPORT.md) §20).
 
 ## Commands
 

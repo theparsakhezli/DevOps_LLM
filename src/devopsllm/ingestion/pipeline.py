@@ -35,7 +35,7 @@ from devopsllm.ingestion.fetchers import FetchError, FetchResult, fetch
 from devopsllm.ingestion.parsers import PARSER_VERSION, parse_file, read_source_text
 from devopsllm.ingestion.registry import SourceSpec
 from devopsllm.store.db import KnowledgeStore
-from devopsllm.store.vectors import build_vector_index
+from devopsllm.store.vectors import build_vector_index, load_vector_index
 
 Log = Callable[[str], None]
 
@@ -387,6 +387,24 @@ def run_ingest(
                 f"[{spec.id}] {rep.files} files: +{rep.added} ~{rep.changed} ={rep.unchanged} "
                 f"-{rep.removed}, {rep.chunks_written} chunks written, {len(rep.errors)} errors"
             )
+        changed = any(s.added or s.changed or s.removed for s in report.sources)
+        index = load_vector_index(settings.vectors_dir)
+        if (
+            not changed
+            and embedder is not None
+            and prev_model == embedder.model_key
+            and index is not None
+            and index.model == embedder.model_key
+            and not store.missing_embeddings()
+        ):
+            # nothing changed upstream: dedup marks and the vector index are already current
+            report.duplicate_chunks = store.stats()["duplicate_chunks"]
+            report.vectors = len(index)
+            report.embedding_model = embedder.model_key
+            report.seconds = time.time() - t0
+            log("no changes — knowledge base is up to date")
+            return report
+        del index  # release the memory-mapped file so a rebuild can replace it (Windows)
         report.duplicate_chunks = run_dedup(store, {s.id: s.priority for s in all_specs.values()})
         if embedder is not None:
             report.embedded = run_embedding(store, embedder, log)

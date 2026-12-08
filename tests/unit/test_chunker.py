@@ -179,3 +179,13 @@ def test_stable_ids() -> None:
     a = [c.chunk_id for c in _chunk(md)]
     b = [c.chunk_id for c in _chunk(md)]
     assert a == b and a[0] == "src:x#0"
+
+
+def test_console_output_rows_are_not_commands() -> None:
+    code = (
+        "kubectl get pods -A\n"
+        "NAMESPACE   NAME   READY   STATUS             RESTARTS   AGE\n"
+        "default     web    0/1     CrashLoopBackOff   200        2d9h\n"
+    )
+    block = Block(BlockKind.CODE, f"```console\n{code}```", lang="console")
+    assert extract_commands(block) == ["kubectl get pods -A"]

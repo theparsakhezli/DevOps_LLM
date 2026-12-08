@@ -13,7 +13,8 @@ from devopsllm.ingestion.registry import SourceSpec
 
 # Bump when parsing/chunking output changes, so unchanged files are re-processed.
 # 3: Docusaurus <Tabs>/<CodeBlock> raw-loader inlining; DocBook parser.
-PARSER_VERSION = "3"
+# 4: heading {#anchor} attributes stripped; console output rows not taken as commands.
+PARSER_VERSION = "4"
 
 
 def read_source_text(spec: SourceSpec, path: Path) -> str:

@@ -271,7 +271,7 @@ def parse_markdown(
     resolve: Resolver | None = None,
     fallback_title: str = "",
 ) -> ParsedDocument:
-    text = text.replace("\r\n", "\n").lstrip("﻿")
+    text = text.replace("\r\n", "\n").lstrip("\ufeff")
     meta, body = split_front_matter(text)
     if flavor == "hugo":
         body = clean_hugo(body, params=params, resolve=resolve)
@@ -297,7 +297,9 @@ def parse_markdown(
         t = tok.type
         if t == "heading_open":
             inline = tokens[i + 1].content if i + 1 < len(tokens) else ""
-            blocks.append(Block(BlockKind.HEADING, inline.strip(), level=int(tok.tag[1])))
+            # drop Hugo/Pandoc heading attributes: "Container restarts {#restart-policy}"
+            heading = re.sub(r"\s*\{[#.][^}]*\}\s*$", "", inline.strip())
+            blocks.append(Block(BlockKind.HEADING, heading, level=int(tok.tag[1])))
         elif t in ("fence", "code_block"):
             lang = (tok.info or "").strip().split()[0].lower() if tok.info else ""
             blocks.append(Block(BlockKind.CODE, raw, lang=lang))

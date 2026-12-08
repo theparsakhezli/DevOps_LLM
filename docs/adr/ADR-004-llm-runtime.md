@@ -49,3 +49,24 @@ Licence policy for **defaults**: Apache-2.0 / MIT only. Llama Community License,
 - The core never imports a runtime SDK, only `httpx`. Switching runtimes is a config change.
 - We maintain small dialect shims and their tests.
 - The model table is expected to churn. It lives in `models/catalog.toml`, not in code.
+
+## Phase 3 decisions (2026-12-08)
+
+The project owner asked for a model that runs on an ordinary laptop, and for **no data leaks**. That changed three things:
+
+1. **Runtime: llama.cpp `llama-server` everywhere,** not just in Docker Compose. It is MIT-licensed, has no telemetry, is started with `--host 127.0.0.1 --no-webui`, and is pinned to build b13056 with the release SHA-256 verified. Ollama becomes an optional user-supplied endpoint (`--endpoint`), not the pip default.
+2. **Models come only from official publishers** (the vendor, or ggml-org), pinned by revision and SHA-256. Qwen3.5-2B has no official GGUF, so the Phase 0 Tiny default was replaced:
+
+   | id | file | answers-v0 correct | unsafe | grounded | role |
+   |---|---|---|---|---|---|
+   | **granite-4.1-3b** (IBM, Q4_K_M, 2.1 GB) | official | **85%** | 0% | 87% | **default** |
+   | qwen3.5-0.8b (ggml-org, Q8_0, 0.8 GB) | official | 75% | 0% | 54% | ultra-light; its "insufficient evidence" signal is unreliable |
+
+3. **Privacy is enforced, not configured.** A process-wide network guard refuses non-loopback connections and DNS during `ask`/`eval-answers`. The LLM client refuses non-local endpoints unless `DEVOPSLLM_ALLOW_REMOTE_LLM=1` is set, and answers carry `data_left_machine`. See [../privacy.md](../privacy.md).
+
+Context runs at 4,096 tokens (prompts measured at ~1.6k tokens). That did *not* measurably reduce llama-server memory (3.4–4.1 GB RSS, dominated by the model file), but it is sufficient. Output size is bounded by `maxLength` constraints in the JSON schema, which llama.cpp enforces during generation.
+
+Implementation notes that supersede the Consequences section above:
+- The client uses the standard library (`urllib`), so there is no `httpx` dependency.
+- The model table lives in `src/devopsllm/llm/catalog.py`, not in a TOML file.
+- Only the llama.cpp and generic dialects exist so far. The vLLM and Ollama-native dialects (native `num_ctx`) are not implemented.

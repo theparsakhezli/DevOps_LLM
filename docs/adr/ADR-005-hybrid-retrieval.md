@@ -29,3 +29,22 @@ Deferred, to be measured before adoption: HyDE and multi-query expansion (an ext
 
 - We own about 1–2k lines of retrieval code, but it is fully testable and debuggable (`devopsllm search --explain` shows the BM25, dense, fused and rerank ranks per hit).
 - Retrieval works with no LLM at all (`devopsllm search`).
+
+## Phase 2 measurements (2026-12-08)
+
+Benchmark: DevOpsBench retrieval-v0 (85 questions, document-level gold;
+[evaluation/dataset/retrieval-v0.jsonl](../../evaluation/dataset/retrieval-v0.jsonl)). Index: 12 sources, 33,608 vectors. Machine: 12-core workstation. Reports:
+[baseline](../../evaluation/reports/retrieval-v0-baseline.md), [tuned](../../evaluation/reports/retrieval-v0-tuned.md).
+
+| config | hit@1 | hit@5 | hit@10 | MRR@10 | p50 / p95 ms |
+|---|---|---|---|---|---|
+| BM25 (prose + identifiers) | 0.49 | 0.80 | 0.86 | 0.614 | 42 / 89 |
+| dense (granite-small-r2) | 0.65 | 0.92 | 0.95 | 0.758 | 16 / 29 |
+| **hybrid, tuned (default)** | **0.66** | **0.95** | **0.96** | **0.778** | 68 / 123 |
+| hybrid, equal weights + MiniLM rerank (top 25) | 0.61 | 0.89 | 0.95 | 0.730 | 3,039 / 4,112 |
+
+**Amendments to the decision above:**
+
+1. **Fusion weights.** Dense 1.0, the two BM25 lists 0.5 each, RRF k = 60, software boost 0.2. Equal weights did not beat dense alone (MRR 0.754 vs 0.758); halving the lexical lists did. The weights were picked on the same 85 questions they were scored on, and one question moves a metric by ≈ 0.012, so a held-out set is needed before claiming finer gains.
+2. **Cross-encoder reranking is off by default.** `cross-encoder/ms-marco-MiniLM-L6-v2` *lowered* every metric (MRR 0.754 → 0.730) and took ~2.9 s per query on 12 threads. That is 10× the 300 ms budget, and 2-vCPU hosts would be slower still. Truncating passages to ~256 tokens cut latency by only ~20% and lowered quality further. The model was trained on MS MARCO web queries, not technical documentation. Reranking stays available as `devopsllm search --rerank`. A technical-domain reranker is a future experiment, not a default.
+3. Retrieval latency is well inside the < 500 ms target without the reranker.

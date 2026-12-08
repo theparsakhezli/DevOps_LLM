@@ -194,7 +194,7 @@ def test_incremental_ingest(upstream: Path, tmp_path: Path, fake_embedder) -> No
     assert store.conn.execute("SELECT COUNT(*) FROM embeddings").fetchone()[0] == r3.vectors
     store.close()
     idx = load_vector_index(settings.vectors_dir)
-    assert idx is not None and len(idx.ids) == r3.vectors
+    assert idx is not None and len(idx) == r3.vectors
 
     # 3) plain `ingest` after update stays on the new pin and is a no-op
     r4 = _run(settings, spec, fake_embedder)

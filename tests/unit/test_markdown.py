@@ -126,3 +126,8 @@ def test_mkdocs_admonition_keeps_code_top_level() -> None:
 def test_html_comments_removed() -> None:
     doc = parse_markdown("<!-- overview -->\n\nReal text.\n")
     assert [b.text for b in doc.blocks] == ["Real text."]
+
+
+def test_heading_attributes_stripped() -> None:
+    doc = parse_markdown("## Container restarts {#restart-policy}\n\nText.\n")
+    assert doc.blocks[0].text == "Container restarts"

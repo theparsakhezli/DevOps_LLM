@@ -50,3 +50,8 @@ Hardware: 12-core x86-64 Windows workstation, Python 3.14, onnxruntime 1.32. The
 - The first full build is a one-time cost of several hours on 2–4 vCPU. Every later `update` embeds only new or changed text, because the embedding cache is keyed by `sha256(model, header + text)`. The full-scale check of that claim is in [PHASE_1_REPORT.md](../../PHASE_1_REPORT.md).
 - For the Tiny profile, the recommended path becomes **prebuilt vectors for redistributable sources** (the ADR-009 knowledge packs), built once on bigger hardware. The pack format is a Phase 2+ item.
 - granite-small-r2 stays the provisional default until gate 4. bge-small is ~40% faster at 2 threads, so it wins if recall is equal.
+
+## Phase 2 results (2026-12-08)
+
+- **Gate 3, reranker latency: fail.** MiniLM-L6 took p50 2.9 s for 25 pairs on 12 threads, and it also lowered retrieval quality. Reranking is off by default ([ADR-005](ADR-005-hybrid-retrieval.md) Phase 2 amendments).
+- **Gate 4, granite vs bge recall: not run.** A fair comparison needs the whole corpus embedded twice (~2 h of CPU for bge). granite-small-r2 dense retrieval reaches hit@10 0.95 and MRR 0.758 on retrieval-v0, so it stays the default. The comparison will run when the bge index is built for the Tiny-profile speed question (it is ~40% faster at 2 threads).

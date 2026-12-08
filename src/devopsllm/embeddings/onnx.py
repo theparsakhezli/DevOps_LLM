@@ -11,7 +11,7 @@ import numpy as np
 import numpy.typing as npt
 
 from devopsllm.core.config import is_offline
-from devopsllm.embeddings.catalog import EmbeddingModelSpec, ModelFile
+from devopsllm.embeddings.catalog import EmbeddingModelSpec, ModelFile, RerankerModelSpec
 
 F32 = npt.NDArray[np.float32]
 
@@ -37,7 +37,9 @@ def _sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def fetch_model_file(spec: EmbeddingModelSpec, f: ModelFile, models_dir: Path) -> Path:
+def fetch_model_file(
+    spec: EmbeddingModelSpec | RerankerModelSpec, f: ModelFile, models_dir: Path
+) -> Path:
     """Download (or reuse) one pinned file and verify its sha256."""
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")

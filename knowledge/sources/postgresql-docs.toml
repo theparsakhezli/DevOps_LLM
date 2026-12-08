@@ -7,9 +7,10 @@ category = "databases"
 version  = "19"
 parser   = "docbook"
 priority = 60
-include  = ["doc/src/sgml/*.sgml", "doc/src/sgml/ref/*.sgml"]
+include  = ["doc/src/sgml/*.sgml", "doc/src/sgml/ref/*.sgml", "doc/src/sgml/func/*.sgml"]
 exclude  = ["doc/src/sgml/postgres.sgml", "doc/src/sgml/filelist.sgml",
-            "doc/src/sgml/ref/allfiles.sgml", "doc/src/sgml/release*.sgml",
+            "doc/src/sgml/ref/allfiles.sgml", "doc/src/sgml/func/allfiles.sgml",
+            "doc/src/sgml/release*.sgml",
             "doc/src/sgml/legal.sgml"]
 
 [fetch]
